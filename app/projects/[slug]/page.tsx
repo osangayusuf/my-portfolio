@@ -1,171 +1,98 @@
-import { notFound } from "next/navigation";
-import Link from "next/link";
-import Navbar from "../../../components/Navbar";
-import Footer from "../../../components/Footer";
-import { projects } from "../../../lib/data";
+import type { Metadata } from "next";
 import Image from "next/image";
-import { MdArrowBack} from "react-icons/md";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import SiteNav from "../../../components/SiteNav";
+import { projects } from "../../../lib/data";
 
-export default async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
+type Props = { params: Promise<{ slug: string }> };
+
+export const generateStaticParams = () => projects.map(({ slug }) => ({ slug }));
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const project = projects.find((p) => p.slug === slug);
+  return project ? { title: `${project.title}, by Osanga Yusuf`, description: project.description } : {};
+}
 
-  if (!project) {
-    notFound();
-  }
+export default async function ProjectDetail({ params }: Props) {
+  const { slug } = await params;
+  const project = projects.find((p) => p.slug === slug);
+  if (!project) notFound();
+
+  const group = projects.filter((p) => p.kind === project.kind);
+  const next = group[(group.indexOf(project) + 1) % group.length];
+  const tall = (project.imageAspect ?? 1.6) < 1;
 
   return (
-    <>
-      <Navbar />
-      <main className="relative min-h-screen pt-20">
-        {/* Logic Rail */}
-        <div className="fixed left-8 top-0 bottom-0 w-px logic-rail -z-10 hidden lg:block"></div>
-        
-        {/* Hero Section */}
-        <section className="relative h-[819px] flex items-center justify-center overflow-hidden">
-          <div className="absolute inset-0 z-0">
-            <div className="absolute inset-0 bg-linear-to-b from-background via-transparent to-background z-10"></div>
-            {project.imageUrl && (
-              <Image
-                alt={project.imageAlt || project.title}
-                fill
-                priority
-                className="object-cover opacity-40"
-                src={project.imageUrl}
-              />
-            )}
-            <div className="absolute inset-0 bg-primary/5 mix-blend-overlay"></div>
-          </div>
-          <div className="relative z-20 max-w-7xl mx-auto px-8 w-full">
-            <div className="flex flex-col items-start gap-4">
-              <Link className="group flex items-center gap-2 text-primary font-label text-xs uppercase tracking-widest mb-8" href="/#projects">
-                <MdArrowBack className="text-sm" />
-                Back to Projects
+    <div
+      className="case"
+      style={{ "--bg": project.theme.bg, "--ink": project.theme.ink } as React.CSSProperties}
+    >
+      <SiteNav />
+      <main>
+        <div className="case-head">
+          <h1>{project.title}</h1>
+          <div>
+            <p className="lead">{project.description}</p>
+            <div className="actions">
+              {project.liveSite && (
+                <a className="btn" href={project.liveSite} target="_blank" rel="noreferrer">
+                  Visit site
+                </a>
+              )}
+              <Link className="btn btn-line" href={project.kind === "ai" ? "/#ai" : "/#websites"}>
+                {project.kind === "ai" ? "All AI & automation" : "All websites"}
               </Link>
-              <h1 className="text-6xl md:text-8xl font-black font-headline tracking-tighter text-on-background max-w-4xl neon-glow">
-                {project.title}
-              </h1>
-              <p className="text-xl md:text-2xl text-on-surface-variant font-light max-w-2xl leading-relaxed">
-                {project.description}
-              </p>
-              <div className="mt-10 flex gap-4">
-                <Link href={project.liveSite ?? "#"} className="bg-primary text-on-primary-container px-8 py-4 font-headline font-bold uppercase tracking-widest text-sm hover:scale-105 transition-all duration-300 rounded-sm shadow-[0_0_30px_rgba(161,250,255,0.2)]">
-                  Visit Live Site
-                </Link>
-              </div>
             </div>
           </div>
-        </section>
+        </div>
 
-        {/* Project Overview & Meta */}
-        <section className="max-w-7xl mx-auto px-8 py-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-16">
-            {/* Left Content */}
-            <div className="lg:col-span-8 space-y-24">
-              {project.challenge && (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-4">
-                    <span className="h-px w-12 bg-primary"></span>
-                    <h2 className="font-headline uppercase tracking-tighter text-xl font-bold text-primary">The Challenge</h2>
-                  </div>
-                  <p className="text-lg md:text-xl text-on-surface-variant leading-relaxed">
-                    {project.challenge}
-                  </p>
-                </div>
-              )}
-              {project.solution && (
-                <div className="space-y-6">
-                  <div className="flex items-center gap-4">
-                    <span className="h-px w-12 bg-secondary"></span>
-                    <h2 className="font-headline uppercase tracking-tighter text-xl font-bold text-secondary">The Solution</h2>
-                  </div>
-                  <p className="text-lg md:text-xl text-on-surface-variant leading-relaxed">
-                    {project.solution}
-                  </p>
-                </div>
-              )}
-              {/* Architecture Diagram Placeholder based on design */}
+        {project.imageUrl && (
+          <Image
+            className={tall ? "case-shot case-shot-tall" : "case-shot"}
+            src={project.imageUrl}
+            alt={project.imageAlt}
+            width={2000}
+            height={Math.round(2000 / (project.imageAspect ?? 1.6))}
+            sizes={tall ? "420px" : "100vw"}
+            loading="eager"
+          />
+        )}
 
-            </div>
-
-            {/* Right Sidebar Meta */}
-            <aside className="lg:col-span-4 space-y-12">
-              <div className="bg-surface-container-low p-8 border-t border-primary/30 rounded-sm space-y-10 sticky top-32">
-                {project.role && (
-                  <div className="space-y-2">
-                    <span className="font-label uppercase tracking-widest text-[10px] text-on-surface-variant font-bold">Role</span>
-                    <p className="font-headline text-xl text-on-surface font-medium">{project.role}</p>
-                  </div>
-                )}
-                <div className="space-y-4">
-                  <span className="font-label uppercase tracking-widest text-[10px] text-on-surface-variant font-bold">Tech Stack</span>
-                  <div className="flex flex-wrap gap-2">
-                    {project.techStack.map((tech) => (
-                      <span key={tech} className="bg-surface-container-highest px-3 py-1 rounded-full text-[10px] font-label font-bold uppercase tracking-wider flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-primary"></span> {tech}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-                {(project.timeline || project.status) && (
-                  <div className="grid grid-cols-2 gap-8">
-                    {project.timeline && (
-                      <div className="space-y-2">
-                        <span className="font-label uppercase tracking-widest text-[10px] text-on-surface-variant font-bold">Timeline</span>
-                        <p className="font-headline text-lg text-on-surface">{project.timeline}</p>
-                      </div>
-                    )}
-                    {project.status && (
-                      <div className="space-y-2">
-                        <span className="font-label uppercase tracking-widest text-[10px] text-on-surface-variant font-bold">Status</span>
-                        <p className="font-headline text-lg text-secondary flex items-center gap-2">
-                          {project.status === "Live" && <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>}
-                          {project.status}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                )}
-                {/* <hr className="border-outline-variant/15" />
-                <button className="w-full border border-primary text-primary hover:bg-primary/10 py-3 font-headline font-bold uppercase tracking-widest text-xs transition-all duration-300 rounded-sm">
-                  View Case Study PDF
-                </button> */}
-              </div>
-            </aside>
+        <div className="case-body">
+          <dl className="case-facts">
+            {project.role && (<div><dt>Role</dt><dd>{project.role}</dd></div>)}
+            {project.timeline && (<div><dt>Timeline</dt><dd>{project.timeline}</dd></div>)}
+            {project.status && (<div><dt>Status</dt><dd>{project.status}</dd></div>)}
+            <div><dt>Built with</dt><dd>{project.techStack.join(", ")}</dd></div>
+          </dl>
+          <div className="case-story">
+            {project.challenge && (<><h2>The challenge</h2><p>{project.challenge}</p></>)}
+            {project.solution && (<><h2>The solution</h2><p>{project.solution}</p></>)}
           </div>
-        </section>
+        </div>
 
-        {/* Results Section */}
-        {project.metrics && project.metrics.length > 0 && (
-          <section className="max-w-7xl mx-auto px-8 pb-32">
-            <div className="flex items-center gap-4 mb-12">
-              <span className="h-px w-12 bg-tertiary"></span>
-              <h2 className="font-headline uppercase tracking-tighter text-xl font-bold text-tertiary">Project Impact</h2>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {project.metrics.map((metric, i) => (
-                <div key={metric.label} className={i === 0 ? "md:col-span-2 bg-surface-container p-12 rounded-sm border border-outline-variant/10 relative overflow-hidden group" : "bg-surface-container-high p-12 rounded-sm border border-outline-variant/10 flex flex-col justify-end"}>
-                  <div className="relative z-10">
-                    <p className={`font-headline ${i === 0 ? "text-7xl font-black text-primary" : "text-5xl font-black text-secondary"} mb-4`}>{metric.value}</p>
-                    <h3 className={`font-headline ${i === 0 ? "text-2xl" : "text-xl"} font-bold mb-4 uppercase`}>{metric.label}</h3>
-                    <p className={i === 0 ? "text-on-surface-variant max-w-md" : "text-sm text-on-surface-variant"}>{metric.description}</p>
-                  </div>
-                </div>
-              ))}
-              <div className="bg-surface-container p-12 rounded-sm border border-outline-variant/10 md:col-span-3 flex flex-col md:flex-row items-center justify-between gap-8 mt-6">
-                <div className="space-y-4">
-                  <h3 className="font-headline text-2xl font-bold uppercase">Ready to scale your infrastructure?</h3>
-                  <p className="text-on-surface-variant max-w-xl">Let&apos;s discuss how customized edge computing can transform your application&apos;s global footprint.</p>
-                </div>
-                <button className="bg-primary text-on-primary-container px-10 py-4 font-headline font-bold uppercase tracking-widest text-sm hover:scale-105 transition-all duration-300 rounded-sm whitespace-nowrap">
-                  Start a Project
-                </button>
-              </div>
-            </div>
-          </section>
+        {!!project.metrics?.length && (
+          <ul className="case-results">
+            {project.metrics.map((m) => (
+              <li key={m.label}>
+                <strong>{m.value}</strong>
+                <h3>{m.label}</h3>
+                <p>{m.description}</p>
+              </li>
+            ))}
+          </ul>
         )}
       </main>
-      <Footer />
-    </>
+      <Link
+        className="case-next"
+        href={`/projects/${next.slug}`}
+        style={{ "--bg": next.theme.bg, "--ink": next.theme.ink } as React.CSSProperties}
+      >
+        <span>Next project</span>
+        <strong>{next.title}</strong>
+      </Link>
+    </div>
   );
 }

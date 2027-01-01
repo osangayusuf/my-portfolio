@@ -1,35 +1,23 @@
 import type { Metadata } from "next";
-import { Inter, Space_Grotesk } from "next/font/google";
+import { Mona_Sans } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+const mona = Mona_Sans({
+  variable: "--font-mona",
   subsets: ["latin"],
-});
-
-const spaceGrotesk = Space_Grotesk({
-  variable: "--font-space-grotesk",
-  subsets: ["latin"],
+  axes: ["wdth"],
 });
 
 export const metadata: Metadata = {
-  title: "Osanga Yusuf | Solutions Architect & Full-Stack Engineer",
-  description: "Engineering scalable, high-performance systems.",
+  title: "Osanga Yusuf, Solution Engineer",
+  description:
+    "You bring the problem, I build the solution. Websites, AI platforms and automations by Osanga Yusuf, Solution Engineer.",
 };
 
-export default function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html
-      lang="en"
-      className={`dark ${inter.variable} ${spaceGrotesk.variable} h-full antialiased`}
-    >
-      <body className="font-body bg-background text-on-background selection:bg-primary/30 selection:text-primary min-h-full flex flex-col hide-scrollbar">
-        {children}
-      </body>
+    <html lang="en" className={mona.variable} data-scroll-behavior="smooth">
+      <body>{children}</body>
     </html>
   );
 }

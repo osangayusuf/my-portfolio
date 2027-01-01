@@ -1,13 +1,22 @@
+/** "website" or "ai": decides which half of the homepage a project appears in. */
+export type ProjectKind = "website" | "ai";
+
 export type Project = {
   id: number;
+  kind: ProjectKind;
   slug: string;
   category: string;
   title: string;
   description: string;
   techStack: string[];
-  imageUrl: string;
+  imageUrl?: string;
   imageAlt: string;
-  cardType: "large" | "tall" | "regular";
+  /** Width / height of the image. */
+  imageAspect?: number;
+  /** Layer in the WebGL tile texture (see TILE_IMAGES in lib/scenes.ts). */
+  tileLayer?: number;
+  /** Page colours while this project is on screen. */
+  theme: { bg: string; ink: string };
   role?: string;
   liveSite?: string;
   timeline?: string;
@@ -21,18 +30,21 @@ export const projects: Project[] = [
   {
     id: 1,
     slug: "the-annex",
+    kind: "website",
     category: "Fullstack Development",
     title: "The Annex",
     description:
       "Premium Training and Meeting Venue. Fullstack application built ensuring seamless booking and event management features.",
     techStack: ["NextJS", "Laravel", "Tailwind", "HTML"],
-    imageUrl: "/projects/the-annex.png",
+    imageUrl: "/projects/web/the-annex.webp",
     imageAlt: "Screenshot of The Annex website",
-    cardType: "large",
+    imageAspect: 1.802,
+    tileLayer: 0,
+    theme: { bg: "#cfa95b", ink: "#14110a" },
     liveSite: "https://theannex.ng",
     timeline: "3 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "The client required a premium, frictionless booking system for their training and meeting venue capable of dynamically managing complex room types, flexible pricing models, and real-time availability.",
     solution:
@@ -55,18 +67,21 @@ export const projects: Project[] = [
   {
     id: 2,
     slug: "reach-agency",
+    kind: "website",
     category: "Fullstack Development",
     title: "Reach Agency",
     description:
       "Fullstack development for a digital agency using modern architecture for high performance and engaging UX.",
     techStack: ["NextJS", "Tailwind", "HTML"],
-    imageUrl: "/projects/reach-agency.png",
+    imageUrl: "/projects/web/reach-agency.webp",
     imageAlt: "Screenshot of Reach Agency website",
-    cardType: "tall",
+    imageAspect: 1.802,
+    tileLayer: 1,
+    theme: { bg: "#4b1064", ink: "#ffffff" },
     liveSite: "https://reachagency.ng",
     timeline: "3 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "The agency needed a cutting-edge digital presence to effectively highlight their portfolio and attract high-value clients, demanding blazing-fast performance and a deeply engaging user experience.",
     solution:
@@ -89,18 +104,21 @@ export const projects: Project[] = [
   {
     id: 3,
     slug: "turtle-uniforms",
+    kind: "website",
     category: "E-Commerce",
     title: "Turtle Uniforms",
     description:
       "Fullstack ecommerce platform customized for a uniform manufacturing and retail business.",
     techStack: ["Laravel", "ReactJS", "Tailwind", "HTML"],
-    imageUrl: "/projects/turtle.png",
+    imageUrl: "/projects/web/turtle.webp",
     imageAlt: "Screenshot of Turtle Uniforms website",
-    cardType: "tall",
+    imageAspect: 1.628,
+    tileLayer: 2,
+    theme: { bg: "#f58a07", ink: "#141008" },
     liveSite: "https://turtleuniforms.com.ng",
     timeline: "5 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "The client envisioned a digital storefront to globally showcase their uniform manufacturing catalog while seamlessly processing a high volume of concurrent retail orders.",
     solution:
@@ -123,14 +141,17 @@ export const projects: Project[] = [
   {
     id: 4,
     slug: "farm-monitor",
+    kind: "ai",
     category: "Backend Development",
     title: "Farm Monitor Africa",
     description:
       "Backend API design, development and testing. Real-time visibility into farm programmes/projects and AI-powered tool for farm yield optimization.",
     techStack: ["Laravel", "PHP", "API", "Postman", "MySQL"],
-    imageUrl: "/projects/farm-monitor.png",
+    imageUrl: "/projects/web/farm-monitor.webp",
     imageAlt: "Screenshot of Farm Monitor Africa website",
-    cardType: "large",
+    imageAspect: 1.802,
+    tileLayer: 7,
+    theme: { bg: "#0c3a25", ink: "#f1f7ee" },
     liveSite: "https://farmmonitor.africa",
     timeline: "8 weeks",
     status: "Completed",
@@ -157,6 +178,7 @@ export const projects: Project[] = [
   {
     id: 5,
     slug: "techhillcity-react",
+    kind: "website",
     category: "Frontend Development",
     title: "Tech Hill City",
     description:
@@ -170,9 +192,11 @@ export const projects: Project[] = [
       "Framer Motion",
       "Swiper",
     ],
-    imageUrl: "/projects/techhillcity.png",
+    imageUrl: "/projects/web/techhillcity.webp",
     imageAlt: "Screenshot of Tech Hill City React App website",
-    cardType: "large",
+    imageAspect: 1.654,
+    tileLayer: 3,
+    theme: { bg: "#a9d8ee", ink: "#06182b" },
     liveSite: "https://techhillcity.com",
     timeline: "4 weeks",
     status: "Completed",
@@ -199,6 +223,7 @@ export const projects: Project[] = [
   {
     id: 6,
     slug: "thc-rdi-portal",
+    kind: "ai",
     category: "Fullstack Development",
     title: "THC RDI Portal",
     description:
@@ -213,13 +238,15 @@ export const projects: Project[] = [
       "Laravel Fortify",
       "Pest",
     ],
-    imageUrl: "/projects/thc-rdi-portal.png",
+    imageUrl: "/projects/web/thc-rdi-portal.webp",
     imageAlt: "Screenshot of THC RDI Portal website",
-    cardType: "tall",
+    imageAspect: 1.648,
+    tileLayer: 8,
+    theme: { bg: "#04264a", ink: "#eef6fb" },
     liveSite: "https://rdiportal.techhillcity.com",
     timeline: "8 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "Managing multi-tenant user roles (students, facilitators, administrators) while providing seamless tracking for assignments, capstones, real-time quizzes, and issuing cryptographically verifiable PDF certificates with varying honors classifications.",
     solution:
@@ -242,18 +269,21 @@ export const projects: Project[] = [
   {
     id: 7,
     slug: "daniel-young-furniture",
+    kind: "website",
     category: "E-Commerce",
     title: "Daniel Young Furniture",
     description:
       "Fullstack ecommerce platform providing an elegant online catalog and shopping experience for customized furniture.",
     techStack: ["Laravel", "ReactJS", "Tailwind", "HTML"],
-    imageUrl: "/projects/daniel-young-furniture.png",
+    imageUrl: "/projects/web/daniel-young-furniture.webp",
     imageAlt: "Screenshot of Daniel Young Furniture website",
-    cardType: "regular",
+    imageAspect: 1.846,
+    tileLayer: 5,
+    theme: { bg: "#21186b", ink: "#ffffff" },
     liveSite: "https://danielyoungfurniture.com",
     timeline: "4 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "The client wanted a refined online store to beautifully showcase customized furniture collections and provide a frictionless purchasing journey.",
     solution:
@@ -270,18 +300,18 @@ export const projects: Project[] = [
   {
     id: 8,
     slug: "rideskut",
+    kind: "website",
     category: "Fullstack Development",
     title: "SKUT",
     description:
       "Fullstack development for a transportation and mobility application platform.",
     techStack: ["ReactJS", "Tailwind", "HTML"],
-    imageUrl: "/projects/ride-skut.png",
     imageAlt: "Screenshot of Ride Skut website",
-    cardType: "regular",
+    theme: { bg: "#e4572e", ink: "#170a05" },
     liveSite: "https://rideskut.com",
     timeline: "6 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "Building a reliable, high-performance mobility platform to ensure seamless transportation and intuitive ride-booking experiences for users.",
     solution:
@@ -298,15 +328,17 @@ export const projects: Project[] = [
   {
     id: 9,
     slug: "sba-reads",
+    kind: "website",
     category: "Backend Development",
     title: "SBA Reads",
     description:
       "Architected and developed a robust backend API for a mobile marketplace connecting readers and writers.",
     techStack: ["Laravel", "PHP", "API", "Postman", "MySQL"],
-    imageUrl: "/projects/sba-reads.jpg",
+    imageUrl: "/projects/web/sba-reads.webp",
     imageAlt: "Screenshot of SBA Reads website",
-    cardType: "regular",
-    liveSite: "Nil",
+    imageAspect: 0.512,
+    tileLayer: 6,
+    theme: { bg: "#f7d51d", ink: "#17130a" },
     timeline: "4 weeks",
     status: "Completed",
     role: "Backend Developer",
@@ -332,6 +364,7 @@ export const projects: Project[] = [
   {
     id: 10,
     slug: "carrygo",
+    kind: "website",
     category: "Fullstack Development",
     title: "CarryGo",
     description:
@@ -345,13 +378,15 @@ export const projects: Project[] = [
       "Vite",
       "TypeScript",
     ],
-    imageUrl: "/projects/carrygo.png",
+    imageUrl: "/projects/web/carrygo.webp",
     imageAlt: "Screenshot of CarryGo website",
-    cardType: "regular",
+    imageAspect: 1.627,
+    tileLayer: 4,
+    theme: { bg: "#c5de12", ink: "#0a1f14" },
     liveSite: "https://ngcarrygo.com",
     timeline: "6 weeks",
     status: "Completed",
-    role: "Fullstack Developer",
+    role: "Solution Engineer",
     challenge:
       "Developing a highly interactive, real-time gamified reverse auction platform that keeps users engaged through daily tasks, check-ins, and spin-the-wheel rewards, all while maintaining high performance and precise countdown synchronization for concurrent bidders.",
     solution:
@@ -373,62 +408,102 @@ export const projects: Project[] = [
   },
 ];
 
+// Kept in step with the résumé. Update both together.
 export const experience = [
   {
-    id: "1",
-    role: "Fullstack Engineer",
+    id: "reach",
+    role: "Chief Technology Officer",
+    company: "Reach Agency",
+    date: "May 2025 to now",
+    description:
+      "Architected and led the build of Tushe, an agricultural marketplace and traceability platform for Lutam Farms. It serves Nigerian smallholder farmers, extension agents, processors and buyers.",
+    bullets: [
+      "Built it as a Laravel 13 and PostgreSQL modular monolith with four role-gated surfaces: an admin dashboard, a buyer and processor portal, a public lot-verification site and an offline-first Vue app for field agents.",
+      "Shipped it end to end in roughly three months, August to November 2026, through 200+ commits and 30+ pull requests.",
+      "Delivered a 10-state order lifecycle, Paystack payments, QR-based lot traceability, OTP verification over two channels, and farming advice in English and Hausa with SMS campaigns.",
+      "Put SMS, payment, storage and email services behind provider interfaces, so vendors can be swapped through configuration.",
+      "Worked from a QA bug log, added automated tests with PHPUnit and Vitest, and set up AI-assisted development with versioned project rules.",
+      "Led deployment on AWS Lightsail and produced the client handover pack, from architecture and API references to user manuals.",
+    ],
+  },
+  {
+    id: "nebula-solutions",
+    role: "Solutions Engineer",
+    company: "The Nebula Workspace",
+    date: "July 2026 to now",
+    description:
+      "Turn client requirements into implementation plans, build the platforms, handle production deployment and write the user documentation.",
+    bullets: [
+      "Built a logistics operations platform that replaces manual workflows, covering CRM, shipment and container tracking, warehouse inventory, HR and payroll, and a full accounting module.",
+      "Built an e-invoicing compliance platform with wallet-based billing, payment gateways and third-party API connections.",
+      "Built an automated forex trading control system with a web dashboard, enforced risk limits and strategy backtesting.",
+      "Fixed access-control gaps in an operations platform: closed unprotected endpoints, added a central permission manifest and audit, and ran regression tests across all roles.",
+      "Delivered a marketing website with a built-in lead CRM and email notifications for an IoT agritech company.",
+    ],
+  },
+  {
+    id: "nebula-laravel",
+    role: "Laravel Developer",
+    company: "The Nebula Workspace",
+    date: "March 2025 to July 2026",
+    description: "Built Laravel backends and APIs for client platforms.",
+    bullets: [
+      "Built the backend and APIs for an agritech platform for farm monitoring and crop-risk visibility.",
+      "Built the backend for a mobile app where users buy and read books.",
+      "Contributed to an events and pageant management platform.",
+    ],
+  },
+  {
+    id: "tech-hill-city",
+    role: "Full-Stack & DevOps Engineer",
     company: "Tech Hill City International",
-    date: "November 2025 — Present",
-    description:
-      "Took full ownership of the web application lifecycle, from conception and building up to deployment, for new websites.",
+    date: "October 2025 to September 2026",
+    description: "Built Laravel APIs and ran the servers and deployments behind them.",
     bullets: [
-      "Conducted regular monitoring, evaluation, and Quality Assurance (QA) tests to ensure web applications met high standards for quality and performance.",
-      "Utilized AI tools extensively as a fullstack engineer, cutting down development and build times by over 50%.",
+      "Coordinated containerised deployments with Docker on managed Linux servers.",
+      "Designed and scaled RESTful APIs in Laravel, and optimised MySQL, MariaDB and Redis for complex business workflows.",
+      "Moved heavy work onto Laravel Queues to reduce server load and keep applications responsive.",
+      "Introduced AI-assisted development and unit testing routines, cutting sprint delivery timelines by 50%.",
+      "Set up live monitoring hooks and performance metrics across API integrations.",
     ],
   },
   {
-    id: "2",
-    role: "Fullstack Engineer",
-    company: "The Nebula",
-    date: "March 2025 — November 2025",
-    description:
-      "Worked across multiple client projects ensuring timeful project delivery with excellent attention to detail.",
+    id: "ncair",
+    role: "AI & Data Science Trainee",
+    company: "NCAIR / NITDA",
+    date: "August 2025 to July 2026",
+    description: "NYSC placement covering Python, data science, machine learning and AI techniques.",
     bullets: [
-      "Leveraged various AI tools to cut down development time by over 50%.",
-      "Collaborated effectively with technical and non-technical stakeholders to ensure clear communication and successful alignment on project requirements and delivery.",
-      "Managed and optimized database schemas to accurately support complex business workflows and data requirements.",
-      "Utilized Laravel Queues for processing asynchronous tasks like email notifications and data imports to enhance application responsiveness.",
-      "Set up monitoring hooks to ensure seamless operation of APIs in production environments.",
+      "Built a document RAG system in Python that turns unstructured technical documentation into an AI search tool, using vector embeddings and text chunking.",
+      "Designed and built a fuel analytics dashboard that turns regional consumption data into interactive charts and automated insights.",
+      "Developed a smart budgeting application in Python that reads transactions and automates how money is allocated.",
     ],
   },
   {
-    id: "3",
-    role: "Volunteer Web Developer",
-    company: "Zurfte Empowercare Foundation",
-    date: "November 2024 — March 2025",
-    description:
-      "Played a key role in a website migration, transitioning from a static HTML, CSS, and JavaScript foundation to a dynamic and scalable React.js architecture.",
-    bullets: [
-      "Significantly improved website performance and maintainability through the development of reusable React components and the implementation of effective state management strategies.",
-      "Enhanced the website's visual design and responsiveness by integrating Tailwind CSS for styling.",
-      "Effectively collaborated with development teams and stakeholders, utilizing Trello for requirement gathering, progress updates, and ensuring project satisfaction.",
-    ],
-  },
-  {
-    id: "4",
-    role: "Fullstack Web Developer",
+    id: "turtle",
+    role: "Full-Stack Web Developer",
     company: "Turtle Consulting",
-    date: "January 2023 — March 2025",
-    description:
-      "During a two-year engagement with Turtle Consulting, I developed and maintained four web applications, showcasing commitment and project continuity. My responsibilities included:",
+    date: "January 2023 to March 2025",
+    description: "Contract role building and running client web applications alongside my engineering research.",
     bullets: [
-      "Designed and implemented RESTful APIs using PHP (Laravel) to drive four client web applications, ensuring scalability and robust performance.",
-      "Front-end development with ReactJS to create dynamic and responsive user interfaces for optimal user experience.",
-      "Integration of third-party APIs and services.",
-      "Close collaboration with the client for requirements gathering, progress updates, and ensuring satisfaction.",
-      "Maintaining code quality through reviews and testing.",
-      "Deployment and maintenance of applications on G054 hosting (formerly whogohost).",
-      "Implemented caching mechanisms to improve API response times.",
+      "Architected and deployed RESTful APIs for multiple client applications.",
+      "Developed responsive user interfaces in React.",
+      "Added Redis caching to cut API response times and server load.",
+      "Managed deployment and server environments on GO54.",
+      "Worked directly with stakeholders to gather requirements and plan sprints.",
+    ],
+  },
+  {
+    id: "net-access",
+    role: "Network Support Engineer",
+    company: "Net Access Communication",
+    date: "September 2023 to January 2024",
+    description: "IT internship keeping local and wide-area networks running.",
+    bullets: [
+      "Deployed, configured and maintained LAN and WAN infrastructure.",
+      "Troubleshot routing and switching hardware to reduce latency and packet loss.",
+      "Diagnosed and maintained the UPS and inverter systems powering network racks.",
+      "Kept network maps and documentation up to date for the support team.",
     ],
   },
 ];

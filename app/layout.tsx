@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(`https://${process.env.VERCEL_PROJECT_PRODUCTION_URL ?? "osanga.vercel.app"}`),
   title: "Osanga Yusuf, Solution Engineer",
   description:
-    "You bring the problem, I build the solution. Websites, AI platforms and automations by Osanga Yusuf, Solution Engineer.",
+    "You bring the problem, I build the solution. AI platforms, automations and websites by Osanga Yusuf, Solution Engineer.",
   // Title, description and image come from each page and app/opengraph-image.jpg.
   openGraph: { type: "website", siteName: "Osanga Yusuf" },
   twitter: { card: "summary_large_image" },

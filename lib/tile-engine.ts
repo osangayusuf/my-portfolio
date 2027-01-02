@@ -1,4 +1,4 @@
-import { SHAPE, TILE_IMAGES, type Scene } from "./scenes";
+import { SHAPE, TILE_IMAGES, TILE_WASH, type Scene } from "./scenes";
 
 /* One instanced draw call. Every tile works out its position in two scenes
    (from and to) in the vertex shader, then travels between them. */
@@ -32,7 +32,10 @@ out vec3 vNor;
 out float vFlat;
 out vec3 vLightPos;
 
-const float PI = 3.14159265, TAU = 6.2831853;
+const float PI = 3.14159265, TAU = 6.2831853, LAYERS = ${TILE_IMAGES.length}.;
+const vec3 WASH[${TILE_IMAGES.length}] = vec3[](${TILE_WASH.map((c) => `vec3(${c.map((v) => v.toFixed(3))})`)});
+// A negative tint strength multiplies the screenshot instead of covering it.
+vec4 wash(float layer){ return vec4(WASH[int(layer)], -1.); }
 
 struct Tile { vec3 p; mat3 r; vec3 s; vec2 uv; vec2 uvs; float layer; vec4 tint; float flatness; };
 
@@ -79,8 +82,8 @@ Tile build(int shape, float layer, float asp, int id, vec4 h){
     t.p=vec3(cos(th)*Rr, sin(th)*Rr, r*sin(ph));
     t.r=mat3(tu,tv,n);
     t.s=vec3(TAU*Rr/float(uRing.x)*.93, TAU*r/float(uRing.y)*.93, .03);
-    float seg=u*9.; t.layer=mod(floor(seg),9.);
-    t.uv=vec2(fract(seg), fract(v*2.)); t.uvs=vec2(9./float(uRing.x), 2./float(uRing.y));
+    float seg=u*LAYERS; t.layer=mod(floor(seg),LAYERS); t.tint=wash(t.layer);
+    t.uv=vec2(fract(seg), fract(v*2.)); t.uvs=vec2(LAYERS/float(uRing.x), 2./float(uRing.y));
   } else if(shape==2){
     vec2 f=(q-.5)*vec2(1.5,1.15);
     float furrow=.5+.5*cos(float(c.y)*PI*.5);
@@ -130,30 +133,27 @@ Tile build(int shape, float layer, float asp, int id, vec4 h){
     t.r=rotAxis(normalize(h.xyz-.5), chaos*(h.w*6.+uTime*(.4+h.x)));
     float life=smoothstep(0.,.05,u)*smoothstep(1.,.95,u);
     t.s=vec3(.040)*life*mix(1.,.75+h.x*.7,chaos);
-    t.layer=floor(h.w*9.); t.uv=h.xy*.9; t.uvs=vec2(.05);
+    t.layer=floor(h.w*LAYERS); t.uv=h.xy*.9; t.uvs=vec2(.05);
     vec3 lit=mix(vec3(.10,.85,.50), vec3(.96,.99,.95), step(.5,fract(float(k/12)*.5)));
     t.tint=vec4(lit, 1.-smoothstep(.1,.6,chaos));
   } else if(shape==5){
-    ivec2 cell=ivec2(cols/3, rows/2);
-    ivec2 s=c/cell, e=c%cell;
-    vec2 lq=(vec2(e)+.5)/vec2(cell);
-    float w=.64, hh=.40;
-    vec2 ctr=(vec2(s)-vec2(1.,.5))*vec2(w+.035,-(hh+.035));
-    float X=ctr.x+(lq.x-.5)*w;
-    float bend=.55, ang=X*bend;
-    t.p=vec3(sin(ang)/bend, ctr.y+(.5-lq.y)*hh, (1.-cos(ang))/bend);
-    t.r=rotY(-ang);
-    t.s=vec3(w/float(cell.x), hh/float(cell.y), .02);
-    t.layer=float(s.y*3+s.x);
-    t.uv=vec2(e)/vec2(cell); t.uvs=1./vec2(cell);
+    // three screens, each a step in front of the last
+    int per=N/3, k=id/per, j=id%per, gx=int(sqrt(float(per)*1.6)), gy=per/gx;
+    vec2 cell=vec2(gx,gy), e=vec2(j%gx, j/gx), lq=(e+.5)/cell;
+    float w=.98, hh=.61, o=float(k)-1.;
+    t.p=vec3(o*.44+(lq.x-.5)*w, -o*.31+(.5-lq.y)*hh, o*.16);
+    t.s=vec3(w/cell.x, hh/cell.y, .02)*((k<3&&j<gx*gy)?1.:0.);
+    t.layer=float(min(k,2));
+    t.uv=e/cell; t.uvs=1./cell;
     t.flatness=.85;
   } else if(shape>=6&&shape<8){
     vec2 T=shape==6?aT1:aT2, S=shape==6?uT1Size:uT2Size;
     float z=(float(id%5)-2.)*S.x*.95;
     t.p=vec3(T, z);
     t.s=vec3(S*.92, S.x*.92);
-    t.layer=mod(floor((T.x+.5)*4.)+2.,9.);
+    t.layer=mod(floor((T.x+.5)*4.)+6.,LAYERS);
     t.uv=vec2(fract((T.x+.5)*4.), clamp(.5-T.y*1.6,0.,.95)); t.uvs=S*vec2(4.,1.6);
+    t.tint=wash(t.layer);
     if(shape==6) t.tint=vec4(mix(vec3(1.,.97,.93),vec3(.98,.80,.30),step(.94,h.x)),1.);
   } else if(shape==9){
     int along=N/12, k=id/12;
@@ -166,7 +166,7 @@ Tile build(int shape, float layer, float asp, int id, vec4 h){
     t.p=c0*.86+n*rad;
     t.r=mat3(tn,cross(n,tn),n);
     t.s=vec3(19./float(along),.034,.026)*(.75+.5*h.x);
-    t.layer=floor(h.w*9.); t.uv=h.xy*.9; t.uvs=vec2(.05);
+    t.layer=floor(h.w*LAYERS); t.tint=wash(t.layer); t.uv=h.xy*.9; t.uvs=vec2(.05);
   } else if(shape==10){
     // five steps, with messages travelling between them
     ivec2 e=N>4000?ivec2(36,26):ivec2(24,18);
@@ -286,7 +286,8 @@ void main(){
   float key=max(dot(n,normalize(vec3(-.45,.75,.62))),0.);
   float fill=max(dot(n,normalize(vec3(.8,-.2,.5))),0.);
   float shade=mix(.34+.74*key*sun+.16*fill,.62+.38*sun,vFlat);
-  vec3 c=mix(texture(uTex,vec3(vUv,vLayer)).rgb,vTint.rgb,vTint.a);
+  vec3 tex=texture(uTex,vec3(vUv,vLayer)).rgb;
+  vec3 c=vTint.a<0.?tex*vTint.rgb:mix(tex,vTint.rgb,vTint.a);
   o=vec4(c*shade,1.);
 }`;
 

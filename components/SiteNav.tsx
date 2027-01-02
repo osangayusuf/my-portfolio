@@ -5,8 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { CV } from "../lib/links";
 
 const LINKS = [
-  ["/#websites", "Websites"],
   ["/#ai", "AI & automation"],
+  ["/#websites", "Websites"],
   ["/#experience", "Experience"],
   ["/#contact", "Contact"],
 ] as const;

@@ -28,6 +28,87 @@ export type Project = {
 
 export const projects: Project[] = [
   {
+    id: 11,
+    slug: "tushe",
+    kind: "website",
+    category: "Platform",
+    title: "Tushe",
+    description:
+      "An agricultural marketplace for Lutam Farms. Buyers source produce from smallholder farmers and can trace every batch back to where it was grown.",
+    techStack: ["Laravel 13", "Vue", "Inertia", "PostgreSQL", "Tailwind"],
+    imageUrl: "/projects/web/tushe.webp",
+    imageAlt: "Tushe home page: Source Quality Produce with Confidence",
+    imageAspect: 1.6,
+    tileLayer: 9,
+    theme: { bg: "#b9c98a", ink: "#131a08" },
+    liveSite: "https://tushe.africa",
+    timeline: "August to November 2026",
+    status: "Live",
+    role: "Chief Technology Officer, Reach Agency",
+    challenge:
+      "Farmers, field agents, back-office staff and buyers all handle the same produce but need very different tools. Agents often work where there is no signal, and buyers want proof of where a product came from.",
+    solution:
+      "One Laravel application with a separate front door for each group: an admin dashboard, a buyer and processor portal, a public page that verifies a product from its QR code, and a phone app for field agents that keeps working offline and syncs later. Payments run through Paystack, and farmers are reached by SMS in English or Hausa, so they never need to log in.",
+    metrics: [
+      { value: "4", label: "Ways in", description: "Admin dashboard, buyer portal, public verification site and an offline app for field agents." },
+      { value: "QR", label: "Traceability", description: "Scan a product and follow it from harvest through processing to the final lot." },
+      { value: "2", label: "Languages", description: "Farming advice and SMS campaigns go out in English and Hausa." },
+    ],
+  },
+  {
+    id: 12,
+    slug: "social-watch",
+    kind: "ai",
+    category: "AI Platform",
+    title: "Social Watch",
+    description:
+      "Built for Nigeria's National Pension Commission (PenCom). AI reads what people say to them on X, works out the mood, and sends each message where it needs to go.",
+    techStack: ["Laravel 13", "PHP", "Filament", "Claude API", "MySQL"],
+    imageUrl: "/projects/web/social-watch.webp",
+    imageAlt: "Social Watch inbox with demo messages, each labelled with its sentiment and status",
+    imageAspect: 1.601,
+    tileLayer: 10,
+    theme: { bg: "#f0a33c", ink: "#1a1003" },
+    timeline: "December 2026",
+    role: "Solution Engineer",
+    challenge:
+      "People bring pension questions and complaints to social media, mixed in with thanks and general chatter. Reading and sorting it all by hand is slow, and a missed complaint is a person left waiting.",
+    solution:
+      "The platform collects comments, mentions and direct messages from X and labels each one with its sentiment and how sure it is. Complaints become support tickets, positive messages can get an approved reply, and anything the AI is unsure about goes to a person. Staff work from one inbox, where they can also schedule posts. X is the first channel, and others can be added without rebuilding the rest.",
+    metrics: [
+      { value: "3", label: "Places a message can go", description: "A support ticket, an approved reply, or a person's review queue." },
+      { value: "Unsure?", label: "A person decides", description: "Every label carries a confidence score. Low scores go to staff." },
+      { value: "1 switch", label: "To stop replies", description: "Automatic replies start switched off, and one setting turns them off again." },
+    ],
+  },
+  {
+    id: 13,
+    slug: "reach-studio",
+    kind: "ai",
+    category: "AI Platform",
+    title: "Reach Studio",
+    description:
+      "Type an idea and get finished posts for every channel. AI designs the banners and writes the posts, you pick the ones you like, and they publish on schedule.",
+    techStack: ["Laravel 13", "React 19", "Inertia", "TypeScript", "Claude API"],
+    imageUrl: "/projects/web/reach-studio.webp",
+    imageAlt: "Six social media banners designed by Reach Studio",
+    imageAspect: 1.185,
+    tileLayer: 11,
+    theme: { bg: "#35105f", ink: "#f4ecff" },
+    timeline: "Since December 2026",
+    status: "In development",
+    role: "Solution Engineer",
+    challenge:
+      "Keeping five channels active means designing and rewriting the same idea again and again. AI image tools are quick, but they misspell words and drift away from the brand.",
+    solution:
+      "AI chooses the words, layout and background, and the app draws the finished banner itself, so the spelling, logo and colours stay exact. It learns the house style from past posts and reference images. Each idea comes back as three banners and three written options per channel, and nothing goes out until someone picks it. New channels start in a practice mode that does everything except the final send.",
+    metrics: [
+      { value: "5", label: "Channels", description: "Instagram, Facebook, LinkedIn, X and the company website." },
+      { value: "3", label: "Banners per idea", description: "Each drawn in two sizes, so it fits every channel." },
+      { value: "0", label: "Surprise posts", description: "Only the options someone has chosen are ever published." },
+    ],
+  },
+  {
     id: 1,
     slug: "the-annex",
     kind: "website",
@@ -404,6 +485,58 @@ export const projects: Project[] = [
         description:
           "Increased daily active users through the task center and check-in rewards loop.",
       },
+    ],
+  },
+  {
+    id: 14,
+    slug: "instagram-lead-assistant",
+    kind: "ai",
+    category: "Automation",
+    title: "Instagram Lead Assistant",
+    description:
+      "For real estate companies. AI answers Instagram messages with homes that are really available, saves each person as a lead, and brings in a person when it should.",
+    techStack: ["n8n", "OpenAI API", "Instagram API", "Docker"],
+    imageUrl: "/projects/web/instagram-lead-assistant.webp",
+    imageAlt: "The part of the n8n workflow where AI checks the listings, drafts a reply and decides whether a person is needed",
+    imageAspect: 2.144,
+    tileLayer: 12,
+    theme: { bg: "#0b3b36", ink: "#eafff6" },
+    timeline: "September to October 2026",
+    role: "Solution Engineer",
+    challenge:
+      "Estate agencies get questions on Instagram all day. Each one needs a quick reply, the right listings and a record of who asked. When the team is busy, good leads go cold.",
+    solution:
+      "An n8n workflow picks up each message, finds or creates the lead in the CRM and saves the conversation. AI then answers using the agency's current listings. It can only suggest homes marked as available, and it says so when nothing fits. If someone asks for an agent, makes a complaint or says it's urgent, the AI stays quiet and the lead is marked for a person.",
+    metrics: [
+      { value: "3", label: "Homes per reply, at most", description: "Only the best matches, with details taken straight from the agency's listings." },
+      { value: "\u201cAgent\u201d", label: "Brings in a person", description: "So do human, complaint, lawyer and urgent. The AI doesn't reply to those." },
+      { value: "Every chat", label: "Saved to the lead", description: "Messages from the customer and replies from the AI are kept together in the CRM." },
+    ],
+  },
+  {
+    id: 15,
+    slug: "email-lead-scoring",
+    kind: "ai",
+    category: "Automation",
+    title: "Email Lead Scoring",
+    description:
+      "For real estate companies. AI reads each email enquiry, works out how serious the buyer is, and starts the right follow-up.",
+    techStack: ["n8n", "Gemini", "HubSpot", "Slack", "Docker"],
+    imageUrl: "/projects/web/email-lead-scoring.webp",
+    imageAlt: "The n8n workflow that sorts email enquiries into hot, warm and cold leads",
+    imageAspect: 2.169,
+    tileLayer: 13,
+    theme: { bg: "#ffcdb6", ink: "#2a0f06" },
+    timeline: "June 2026",
+    role: "Solution Engineer",
+    challenge:
+      "A ready buyer and a casual question look the same in a busy inbox. Someone has to read every email, copy the details into the CRM and decide who to call first.",
+    solution:
+      "When an email arrives, AI pulls out the budget, location, property type and timeline, then scores the lead. Hot leads go into HubSpot with a follow-up call in the calendar. Warm leads go into HubSpot too. Both get a reply by email, and the team hears about them on Slack. Cold leads join a contact list in Brevo.",
+    metrics: [
+      { value: "3", label: "Lead scores", description: "Hot, warm or cold, based on budget, timeline and how specific the request is." },
+      { value: "24 hours", label: "To a follow-up call", description: "Every hot lead gets a call booked in the calendar for the next day." },
+      { value: "2", label: "Alerts the team sees", description: "Hot and warm leads are posted to Slack with the details the AI found." },
     ],
   },
 ];

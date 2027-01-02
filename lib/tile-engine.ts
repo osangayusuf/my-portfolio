@@ -167,6 +167,32 @@ Tile build(int shape, float layer, float asp, int id, vec4 h){
     t.r=mat3(tn,cross(n,tn),n);
     t.s=vec3(19./float(along),.034,.026)*(.75+.5*h.x);
     t.layer=floor(h.w*9.); t.uv=h.xy*.9; t.uvs=vec2(.05);
+  } else if(shape==10){
+    // five steps, with messages travelling between them
+    ivec2 e=N>4000?ivec2(36,26):ivec2(24,18);
+    int per=e.x*e.y, k=id/per;
+    vec2 at[5]=vec2[5](vec2(-.84,0.),vec2(-.28,0.),vec2(.28,.29),vec2(.28,-.29),vec2(.84,0.));
+    if(k<5){
+      ivec2 l=ivec2((id%per)%e.x,(id%per)/e.x);
+      vec2 w=(vec2(l)+.5)/vec2(e)-.5, box=vec2(.36,.26);
+      float corner=length(max(abs(w*box)-box*.5+.05,0.));
+      float beat=exp(-sq((fract(uTime*.22-at[k].x*.42)-.5)*7.));
+      t.p=vec3(at[k]+w*box*vec2(1.,-1.), .03*beat);
+      t.s=corner>.05?vec3(0.):vec3(box/vec2(e),.05);
+      vec3 col=vec3(.95,.99,.96);
+      vec3 mark=k==0||k==4?vec3(.10,.80,.40):(k==1?vec3(1.,.42,.36):vec3(.38,.50,.98));
+      if(length(w*box+vec2(.085,0.))<.055) col=mark;
+      if(w.x>.0&&w.x<.36&&abs(abs(w.y)-.11)<.045) col=vec3(.62,.72,.67);
+      t.tint=vec4(mix(col,mark,beat*.28),1.);
+    } else {
+      int j=id-per*5, m=j%5;
+      vec2 a=at[m==0?0:(m<3?1:m-1)], b=at[m==0?1:(m<3?m+1:4)];
+      float u=fract(h.x+uTime*.16), y=smoothstep(0.,1.,u);
+      t.p=vec3(mix(a.x+.18,b.x-.18,u), mix(a.y,b.y,y), 0.)+(h.yzw-.5)*vec3(0.,.022,.022);
+      t.r=rotAxis(normalize(h.yzx-.5),uTime*(.5+h.w));
+      t.s=vec3(.020)*(.7+.6*h.w)*smoothstep(0.,.08,u)*smoothstep(1.,.92,u);
+      t.tint=vec4(.16,.86,.45,1.);
+    }
   } else {
     t.p=vec3((h.x-.5)*5., -2.4-h.y*1.5, (h.z-.5)*2.);
   }

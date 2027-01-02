@@ -13,6 +13,7 @@ export const SHAPE = {
   away: 8, // cleared from view
   tangle: 9, // the problem, before it is solved
   flow: 10, // a workflow: steps joined by moving messages
+  works: 11, // the opening: messages in, a robot in the middle, finished jobs out
 } as const;
 
 export type Scene = {

@@ -193,6 +193,77 @@ Tile build(int shape, float layer, float asp, int id, vec4 h){
       t.s=vec3(.020)*(.7+.6*h.w)*smoothstep(0.,.08,u)*smoothstep(1.,.92,u);
       t.tint=vec4(.16,.86,.45,1.);
     }
+  } else if(shape==11){
+    // messages pile up, a robot deals with them, each comes out ticked off
+    bool big=N>4000;
+    ivec2 e=big?ivec2(24,10):ivec2(15,6), f=ivec2(22,18);
+    int per=e.x*e.y, face=f.x*f.y, k=id/per, j=id-per*6;
+    vec2 at[6]=vec2[6](vec2(-.68,.50),vec2(-.72,-.01),vec2(-.66,-.51),vec2(.68,.50),vec2(.72,0.),vec2(.68,-.50));
+    if(k<6){
+      ivec2 l=ivec2((id%per)%e.x,(id%per)/e.x);
+      vec2 box=vec2(.58,.2417), w=(vec2(l)+.5)/vec2(e);
+      bool todo=k<3;
+      float lean=todo?vec3(.24,-.17,.15)[k]+.05*sin(uTime*.9+float(k)*2.):0.;
+      float done=exp(-sq((fract(uTime*.22-float(k)*.31)-.5)*7.));
+      mat2 turn=mat2(cos(lean),sin(lean),-sin(lean),cos(lean));
+      t.p=vec3(at[k]+turn*((w-.5)*box*vec2(1.,-1.)), todo?.10+.06*sin(uTime*.8+float(k)*1.7):.08+.09*done);
+      t.r=rotAxis(vec3(0.,0.,1.),lean);
+      t.s=vec3(box/vec2(e),.06);
+      t.layer=LAYERS;
+      t.uv=(vec2(k/3,k%3)+vec2(l)/vec2(e))/vec2(2.,3.); t.uvs=1./vec2(e)/vec2(2.,3.);
+      t.flatness=.8;
+    } else if(j<face){
+      // the head, drawn in deep tiles like pixels
+      ivec2 l=ivec2(j%f.x,j/f.x);
+      float cell=.0225;
+      vec2 w=(vec2(l)+.5-vec2(f)*.5)*vec2(cell,-cell);
+      float hop=.018*sin(uTime*1.5);
+      vec2 o=vec2(f)*.5*cell;
+      bool off=length(max(abs(w)-o+.07,0.))>.07;
+      bool visor=length(max(abs(w-vec2(0.,-.005))-vec2(.185,.125)+.045,0.))<.045;
+      float look=.022*clamp(sin(uTime*.55)*3.,-1.,1.);
+      float blink=fract(uTime*.27)>.965?.012:.045;
+      bool eye=visor&&abs(abs(w.x-look)-.085)<.028&&abs(w.y-.025)<blink;
+      bool smile=visor&&((abs(w.y+.079)<.0115&&abs(w.x-look)<.045)||(abs(w.y+.056)<.0115&&abs(abs(w.x-look)-.056)<.0115));
+      t.p=vec3(w.x,w.y+hop,(eye||smile)?.05:(visor?.0:.03));
+      t.s=off?vec3(0.):vec3(cell*.95,cell*.95,.34);
+      vec3 col=mix(vec3(1.,.35,.12),vec3(1.,.47,.16),step(.75,h.x));
+      if(visor) col=vec3(.05,.08,.11);
+      if(eye||smile) col=vec3(.42,1.,.68);
+      t.tint=vec4(col,1.);
+    } else if(j<face+36){
+      // ears and antenna
+      int n=j-face;
+      float cell=.0225, hop=.018*sin(uTime*1.5);
+      if(n<20) t.p=vec3((n<10?-1.:1.)*(.2475+cell*(.5+float((n%10)/5))), (float(n%5)-2.)*cell*(n%10<5?1.25:.8)+hop, .02);
+      else if(n<24) t.p=vec3(0.,.2025+cell*(.5+float(n-20))+hop,.02);
+      else { int b=n-24; t.p=vec3((float(b%4)-1.5)*cell, .2025+cell*(4.5+float(b/4))+hop, .02); }
+      t.s=vec3(cell*.95,cell*(n<20?1.2:.95),n<20?.16:(n<24?.03:.09));
+      t.tint=vec4(n<20?vec3(.05,.08,.11):(n<24?vec3(.05,.08,.11):mix(vec3(.10,.60,.36),vec3(.42,1.,.68),.5+.5*sin(uTime*3.))),1.);
+    } else {
+      // loose scraps drift in on the left, tidy rows leave on the right
+      int n=j-face-36, m=n%6;
+      bool todo=m<3;
+      vec2 a=todo?at[m]:vec2(0.), b=todo?vec2(0.):at[m];
+      float total=float((N-per*6-face-36)/6), u=fract((float(n/6)+.5)/total+uTime*(todo?.05:.07));
+      vec3 c=vec3(mix(a.x,b.x,u),mix(a.y,b.y,smoothstep(0.,1.,u)),-.03);
+      vec3 tn=normalize(vec3(b.x-a.x,(b.y-a.y)*6.*u*(1.-u),0.)), sd=vec3(-tn.y,tn.x,0.);
+      if(todo){
+        // scraps stay behind the card so its word is never covered
+        float loose=1.-smoothstep(.15,.95,u);
+        t.p=c+vec3(0.,0.,-.17*loose)+(h.yzw-.5)*mix(vec3(.05,.05,.06),vec3(.34,.34,.18),loose)+.012*sin(uTime*(.6+h.x)+h.yzw*TAU);
+        t.r=rotAxis(normalize(h.yzx-.5),h.w*6.+uTime*(.4+h.x));
+        t.s=vec3(.030,.024,.016)*(.6+.7*h.x);
+        t.tint=vec4(m==0?vec3(1.,.80,.20):(m==1?vec3(1.,.47,.62):vec3(.58,.47,1.)),1.);
+      } else {
+        float w=float((n/6)%8)/8.*TAU;
+        vec3 q=cos(w)*sd+sin(w)*vec3(0.,0.,1.);
+        t.p=c+q*.032;
+        t.r=mat3(tn,cross(q,tn),q);
+        t.s=vec3(big?.022:.034,.024,.016);
+        t.tint=vec4(mix(vec3(.10,.72,.42),vec3(.35,.90,.58),step(.7,h.x)),1.);
+      }
+    }
   } else {
     t.p=vec3((h.x-.5)*5., -2.4-h.y*1.5, (h.z-.5)*2.);
   }
@@ -255,8 +326,9 @@ void main(){
 
   bool first=e<.5;
   vec2 uv=first?a.uv:b.uv, uvs=first?a.uvs:b.uvs;
-  vUv=uv+(aNor.z>.5||aNor.z<-.5?vec2(aPos.x+.5,.5-aPos.y):vec2(.5))*uvs;
   vLayer=first?a.layer:b.layer;
+  // Cards are cut out, so their sides have to follow the same outline as the front.
+  vUv=uv+(abs(aNor.z)>.5||vLayer>LAYERS-.5?vec2(aPos.x+.5,.5-aPos.y):vec2(.5))*uvs;
   vTint=first?a.tint:b.tint;
   vNor=r*aNor;
   vFlat=(aNor.z>.5?1.:0.)*flatness*(1.-clamp(near*1.1+ring*2.+mid+abs(brk)*3.,0.,1.));
@@ -286,7 +358,9 @@ void main(){
   float key=max(dot(n,normalize(vec3(-.45,.75,.62))),0.);
   float fill=max(dot(n,normalize(vec3(.8,-.2,.5))),0.);
   float shade=mix(.34+.74*key*sun+.16*fill,.62+.38*sun,vFlat);
-  vec3 tex=texture(uTex,vec3(vUv,vLayer)).rgb;
+  vec4 texel=texture(uTex,vec3(vUv,vLayer));
+  if(vTint.a==0.&&texel.a<.5) discard; // the corners of the message cards
+  vec3 tex=texel.rgb;
   vec3 c=vTint.a<0.?tex*vTint.rgb:mix(tex,vTint.rgb,vTint.a);
   o=vec4(c*shade,1.);
 }`;
@@ -408,6 +482,66 @@ function wordPoints(word: string, font: string, count: number) {
   return { points: out, size: [step / W, step / W] as [number, number] };
 }
 
+/** The cards in the opening: three messages on the left, three finished jobs on the right. */
+function drawCards(w: number, h: number, font: string) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  const g = c.getContext("2d")!;
+  g.scale(w / 1600, h / 999);
+  g.textBaseline = "middle";
+  const cards: [string, string, string][] = [
+    ["Price?", "#ffcc33", "#101417"],
+    ["Hello??", "#ff789e", "#101417"],
+    ["Help!", "#9478ff", "#101417"],
+    ["Replied", "#ffffff", "#101417"],
+    ["Booked", "#ffffff", "#101417"],
+    ["Sorted", "#ffffff", "#101417"],
+  ];
+  cards.forEach(([text, fill, ink], i) => {
+    const done = i > 2;
+    const x = done ? 800 : 0;
+    const y = (i % 3) * 333;
+    g.fillStyle = fill;
+    g.beginPath();
+    g.roundRect(x + 8, y + 8, 784, done ? 317 : 262, 84);
+    g.fill();
+    if (!done) {
+      // speech bubble tail
+      g.beginPath();
+      g.moveTo(x + 90, y + 240);
+      g.lineTo(x + 90, y + 328);
+      g.lineTo(x + 220, y + 240);
+      g.fill();
+    }
+    const left = done ? x + 270 : x + 70;
+    const room = done ? 470 : 660;
+    const mid = y + (done ? 170 : 144);
+    let px = 190;
+    g.font = `850 ${px}px ${font}`;
+    px *= Math.min(1, room / g.measureText(text).width);
+    g.font = `850 ${px}px ${font}`;
+    g.fillStyle = ink;
+    g.textAlign = done ? "left" : "center";
+    g.fillText(text, done ? left : x + 400, mid);
+    if (done) {
+      g.fillStyle = "#12b866";
+      g.beginPath();
+      g.arc(x + 148, y + 166, 92, 0, 7);
+      g.fill();
+      g.strokeStyle = "#ffffff";
+      g.lineWidth = 30;
+      g.lineCap = g.lineJoin = "round";
+      g.beginPath();
+      g.moveTo(x + 106, y + 168);
+      g.lineTo(x + 137, y + 200);
+      g.lineTo(x + 192, y + 136);
+      g.stroke();
+    }
+  });
+  return c;
+}
+
 export function startTiles(canvas: HTMLCanvasElement, displayFont: string): (() => void) | null {
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
   const gl = canvas.getContext("webgl2", {
@@ -502,7 +636,7 @@ export function startTiles(canvas: HTMLCanvasElement, displayFont: string): (() 
   const TH = small ? 500 : 1000;
   gl.bindTexture(gl.TEXTURE_2D_ARRAY, gl.createTexture());
   const levels = Math.floor(Math.log2(TW)) + 1;
-  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, TW, TH, TILE_IMAGES.length);
+  gl.texStorage3D(gl.TEXTURE_2D_ARRAY, levels, gl.RGBA8, TW, TH, TILE_IMAGES.length + 1);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
   gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
@@ -515,13 +649,15 @@ export function startTiles(canvas: HTMLCanvasElement, displayFont: string): (() 
     const blob = await (await fetch(src)).blob();
     return createImageBitmap(blob, { resizeWidth: TW, resizeHeight: TH, resizeQuality: "high" });
   });
-  Promise.allSettled(images).then((all) => {
+  const cardFont = document.fonts.load(`850 40px ${displayFont}`, "Price?").catch(() => {});
+  Promise.all([Promise.allSettled(images), cardFont]).then(([all]) => {
     if (dead) return;
     all.forEach((r, i) => {
       if (r.status !== "fulfilled") return;
       gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, TW, TH, 1, gl.RGBA, gl.UNSIGNED_BYTE, r.value);
       r.value.close();
     });
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, TILE_IMAGES.length, TW, TH, 1, gl.RGBA, gl.UNSIGNED_BYTE, drawCards(TW, TH, displayFont));
     gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     ready = true;
     wake();
@@ -573,9 +709,18 @@ export function startTiles(canvas: HTMLCanvasElement, displayFont: string): (() 
       const mid = top + r.height / 2;
       // Hold while the section fills the view, then travel to the next.
       const pad = vh * 0.18;
+      const scene = JSON.parse(el.dataset.scene!) as Scene;
+      const copy = scene.shape === SHAPE.works && asp < 0.9 && el.querySelector(".copy");
+      if (copy) {
+        // Phones differ in height, so fit the scene between the menu and the headline.
+        const above = 78;
+        const below = copy.getBoundingClientRect().top - r.top - 12;
+        const room = (Math.max(below - above, 120) * 2) / vh;
+        scene.m = { ...scene.m, y: 1 - (above + below) / vh, w: Math.min(scene.m?.w ?? 1, room / 1.36 / (2 * asp)) };
+      }
       return {
         el,
-        scene: JSON.parse(el.dataset.scene!) as Scene,
+        scene,
         from: Math.min(mid, top + vh / 2) - pad,
         to: Math.max(mid, top + r.height - vh / 2) + pad,
       };
@@ -612,6 +757,8 @@ export function startTiles(canvas: HTMLCanvasElement, displayFont: string): (() 
     const aspect = s.aspect || 1.6;
     if (s.shape === SHAPE.screen) width = Math.min(width, 1.5 * aspect, asp < 0.9 ? 0.92 * aspect : 9);
     if (s.shape === SHAPE.ring) width = Math.min(width, 2.3);
+    // Keeps the top cards clear of the menu on upright tablets.
+    if (s.shape === SHAPE.works) width = Math.min(width, asp < 0.9 ? 0.56 : 1.05);
     return {
       shape: s.shape,
       layer: s.layer ?? 0,

@@ -6,7 +6,7 @@ import TileStage from "../components/TileStage";
 import WorkHistory from "../components/WorkHistory";
 import Toolbox from "../components/Toolbox";
 import { projects, type Project } from "../lib/data";
-import { CV, EMAIL } from "../lib/links";
+import { CV, EMAIL, WHATSAPP } from "../lib/links";
 import { SHAPE, scene, tileLayer, type Scene } from "../lib/scenes";
 
 const DAY = { "data-bg": "#dfe5e8", "data-ink": "#101417" };
@@ -59,7 +59,7 @@ export default function Home() {
         <section
           className="hero"
           {...DAY}
-          data-scene={scene({ shape: SHAPE.ring, x: 0.66, y: 0, w: 0.36, rx: -0.45, ry: -0.5, m: { x: 0.3, y: 0.5, w: 0.49 } })}
+          data-scene={scene({ shape: SHAPE.works, x: 0.505, y: 0, w: 0.207, rx: 0.08, ry: -0.24, m: { x: 0, y: 0.47, w: 0.46, ry: -0.12 } })}
         >
           <div className="copy">
           <h1>
@@ -153,13 +153,17 @@ export default function Home() {
             {EMAIL}
           </a>
           <div className="actions">
-            <a className="btn" href={`mailto:${EMAIL}`}>
-              Write to me
+            <a className="btn" href={WHATSAPP} target="_blank" rel="noreferrer">
+              Chat on WhatsApp
+            </a>
+            <a className="btn btn-line" href={`mailto:${EMAIL}`}>
+              Email me
             </a>
             <CopyEmail email={EMAIL} />
           </div>
           </div>
           <footer>
+            <a href={WHATSAPP} target="_blank" rel="noreferrer">WhatsApp</a>
             <a href="https://github.com/osangayusuf" target="_blank" rel="noreferrer">GitHub</a>
             <a href="https://www.linkedin.com/in/osanga-yusuf-78a4331aa/" target="_blank" rel="noreferrer">LinkedIn</a>
             <a href="https://x.com/the_osanga" target="_blank" rel="noreferrer">X</a>

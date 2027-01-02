@@ -10,6 +10,7 @@ export const SHAPE = {
   hi: 7, // the word HI!
   away: 8, // cleared from view
   tangle: 9, // the problem, before it is solved
+  flow: 10, // a workflow: steps joined by moving messages
 } as const;
 
 export type Scene = {
@@ -41,6 +42,11 @@ export const TILE_IMAGES = [
   "sba-reads",
   "farm-monitor",
   "thc-rdi-portal",
+  "tushe",
+  "social-watch",
+  "reach-studio",
+  "instagram-lead-assistant",
+  "email-lead-scoring",
 ].map((n) => `/projects/web/${n}-tile.webp`);
 
 export const scene = (s: Scene) => JSON.stringify(s);

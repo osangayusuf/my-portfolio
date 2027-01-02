@@ -20,6 +20,15 @@ const GROUPS: [string, RegExp][] = [
   ["Framer Motion", /^framer/i],
   ["Chakra UI", /^chakra/i],
   ["Pest", /^pest$/i],
+  ["PostgreSQL", /^postgres/i],
+  ["Claude API", /^claude/i],
+  ["Filament", /^filament/i],
+  ["n8n", /^n8n$/i],
+  ["OpenAI API", /^openai/i],
+  ["Gemini", /^gemini$/i],
+  ["HubSpot", /^hubspot$/i],
+  ["Slack", /^slack$/i],
+  ["Docker", /^docker$/i],
 ];
 
 const TOOLS = GROUPS.map(([name, re]) => ({

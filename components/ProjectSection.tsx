@@ -21,7 +21,7 @@ export default function ProjectSection({
       data-ink={project.theme.ink}
       aria-labelledby={`${project.slug}-title`}
     >
-      <div className="project-text">
+      <div className="project-text copy">
         <h3 id={`${project.slug}-title`}>{project.title}</h3>
         <p className="project-what">{project.description}</p>
         <p className="project-meta">

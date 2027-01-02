@@ -7,7 +7,7 @@ import WorkHistory from "../components/WorkHistory";
 import Toolbox from "../components/Toolbox";
 import { projects, type Project } from "../lib/data";
 import { CV, EMAIL } from "../lib/links";
-import { SHAPE, scene, type Scene } from "../lib/scenes";
+import { SHAPE, scene, tileLayer, type Scene } from "../lib/scenes";
 
 const DAY = { "data-bg": "#dfe5e8", "data-ink": "#101417" };
 const NIGHT = { "data-bg": "#08150f", "data-ink": "#eef5ef" };
@@ -34,7 +34,7 @@ function spot(project: Project, i: number, at?: Partial<Scene>): Scene {
   const size = SPOTS[i % SPOTS.length];
   const side = i % 2 ? -1 : 1;
   const base = { shape: SHAPE.screen, y: 0, ...size, x: size.x * side, ry: -size.ry * side, m: PHONE, ...at };
-  if (project.imageUrl) return { ...base, layer: project.tileLayer, aspect: project.imageAspect };
+  if (project.imageUrl) return { ...base, layer: tileLayer(project.slug), aspect: project.imageAspect };
   return { ...base, shape: SHAPE.skut, w: 0.52, m: { ...PHONE, y: 0.4 } };
 }
 
@@ -44,14 +44,6 @@ const SORT: Scene = { shape: SHAPE.sort, x: 0, y: 0.3, w: 0.42, ry: -0.12, rx: 0
 
 // What each system looks like at work, before you see its screen.
 const WORKINGS: Record<string, { text: string; scene: Scene }> = {
-  "farm-monitor": {
-    text: "Data comes in from farms spread across the map. The platform turns it into a live view of how each field is doing.",
-    scene: { shape: SHAPE.field, x: 0.34, y: -0.3, w: 0.46, rx: 0.5, ry: -0.5, m: { x: 0, y: 0.38, w: 0.62, rx: 0.6 } },
-  },
-  "thc-rdi-portal": {
-    text: "Finish a course and the portal marks the work, makes the certificate and registers it. Nobody fills in a template.",
-    scene: { shape: SHAPE.papers, x: -0.06, y: -0.37, w: 0.43, rx: 0.1, ry: 0.1, m: { x: 0, y: 0.42, w: 0.5, ry: 0 } },
-  },
   "instagram-lead-assistant": {
     text: "A message comes in and AI reads it. It either replies with homes that fit or passes the chat to a person.",
     scene: { shape: SHAPE.flow, x: 0.42, y: 0, w: 0.27, ry: -0.15, m: { ...PHONE, w: 0.43 } },
@@ -75,38 +67,20 @@ export default function Home() {
             <span>I build</span> <span>the <Jumble>solution.</Jumble></span>
           </h1>
           <p className="lead">
-            I&apos;m Osanga Yusuf, a Solution Engineer. I find what&apos;s getting in your way and build the website,
-            platform or automation that fixes it.
+            I&apos;m Osanga Yusuf, a Solution Engineer. I find what&apos;s getting in your way and build the AI
+            platform, automation or website that fixes it.
           </p>
           <div className="actions">
-            <a className="btn" href="#websites" data-preview={scene({ ...WALL, x: 0.6, w: 0.33 })}>
-              Websites
-            </a>
             <a className="btn" href="#ai" data-preview={scene({ ...SORT, x: 0.8, y: 0, w: 0.24, ry: 0 })}>
               AI &amp; automation
+            </a>
+            <a className="btn" href="#websites" data-preview={scene({ ...WALL, x: 0.6, w: 0.33 })}>
+              Websites
             </a>
           </div>
           <p className="hint">Press and hold an empty spot to break it. Let go and it fixes itself.</p>
           </div>
         </section>
-
-        <section id="websites" className="chapter" {...DAY} data-scene={scene(WALL)}>
-          <div className="copy">
-          <h2>Websites</h2>
-          <ul className="names">
-            {websites.map((p, i) => (
-              <li key={p.slug}>
-                <a href={`#${p.slug}`} data-preview={scene(spot(p, i, inList))}>
-                  {p.title}
-                </a>
-              </li>
-            ))}
-          </ul>
-          </div>
-        </section>
-        {websites.map((p, i) => (
-          <ProjectSection key={p.slug} project={p} side={i % 2 ? "right" : "left"} at={spot(p, i)} />
-        ))}
 
         <section id="ai" className="chapter chapter-ai" {...NIGHT} data-scene={scene(SORT)}>
           <div className="copy">
@@ -135,6 +109,24 @@ export default function Home() {
             </div>
           );
         })}
+
+        <section id="websites" className="chapter" {...DAY} data-scene={scene(WALL)}>
+          <div className="copy">
+          <h2>Websites</h2>
+          <ul className="names">
+            {websites.map((p, i) => (
+              <li key={p.slug}>
+                <a href={`#${p.slug}`} data-preview={scene(spot(p, i, inList))}>
+                  {p.title}
+                </a>
+              </li>
+            ))}
+          </ul>
+          </div>
+        </section>
+        {websites.map((p, i) => (
+          <ProjectSection key={p.slug} project={p} side={i % 2 ? "right" : "left"} at={spot(p, i)} />
+        ))}
 
         <section id="tools" className="plain copy" {...DAY} data-scene={scene({ shape: SHAPE.away })}>
           <h2>What I build with</h2>

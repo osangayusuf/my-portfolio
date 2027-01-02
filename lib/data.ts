@@ -13,8 +13,6 @@ export type Project = {
   imageAlt: string;
   /** Width / height of the image. */
   imageAspect?: number;
-  /** Layer in the WebGL tile texture (see TILE_IMAGES in lib/scenes.ts). */
-  tileLayer?: number;
   /** Page colours while this project is on screen. */
   theme: { bg: string; ink: string };
   role?: string;
@@ -26,7 +24,18 @@ export type Project = {
   metrics?: { value: string; label: string; description: string }[];
 };
 
-export const projects: Project[] = [
+/** Projects on the site, in the order they appear. Add a slug from `library` to bring one back. */
+const SHOWN = [
+  "social-watch",
+  "reach-studio",
+  "instagram-lead-assistant",
+  "email-lead-scoring",
+  "tushe",
+  "thc-rdi-portal",
+  "carrygo",
+];
+
+const library: Project[] = [
   {
     id: 11,
     slug: "tushe",
@@ -39,7 +48,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/tushe.webp",
     imageAlt: "Tushe home page: Source Quality Produce with Confidence",
     imageAspect: 1.6,
-    tileLayer: 9,
     theme: { bg: "#b9c98a", ink: "#131a08" },
     liveSite: "https://tushe.africa",
     timeline: "August to November 2026",
@@ -67,7 +75,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/social-watch.webp",
     imageAlt: "Social Watch inbox with demo messages, each labelled with its sentiment and status",
     imageAspect: 1.601,
-    tileLayer: 10,
     theme: { bg: "#f0a33c", ink: "#1a1003" },
     timeline: "December 2026",
     role: "Solution Engineer",
@@ -93,7 +100,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/reach-studio.webp",
     imageAlt: "Six social media banners designed by Reach Studio",
     imageAspect: 1.185,
-    tileLayer: 11,
     theme: { bg: "#35105f", ink: "#f4ecff" },
     timeline: "Since December 2026",
     status: "In development",
@@ -120,7 +126,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/the-annex.webp",
     imageAlt: "Screenshot of The Annex website",
     imageAspect: 1.802,
-    tileLayer: 0,
     theme: { bg: "#cfa95b", ink: "#14110a" },
     liveSite: "https://theannex.ng",
     timeline: "3 weeks",
@@ -157,7 +162,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/reach-agency.webp",
     imageAlt: "Screenshot of Reach Agency website",
     imageAspect: 1.802,
-    tileLayer: 1,
     theme: { bg: "#4b1064", ink: "#ffffff" },
     liveSite: "https://reachagency.ng",
     timeline: "3 weeks",
@@ -194,7 +198,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/turtle.webp",
     imageAlt: "Screenshot of Turtle Uniforms website",
     imageAspect: 1.628,
-    tileLayer: 2,
     theme: { bg: "#f58a07", ink: "#141008" },
     liveSite: "https://turtleuniforms.com.ng",
     timeline: "5 weeks",
@@ -231,7 +234,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/farm-monitor.webp",
     imageAlt: "Screenshot of Farm Monitor Africa website",
     imageAspect: 1.802,
-    tileLayer: 7,
     theme: { bg: "#0c3a25", ink: "#f1f7ee" },
     liveSite: "https://farmmonitor.africa",
     timeline: "8 weeks",
@@ -276,7 +278,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/techhillcity.webp",
     imageAlt: "Screenshot of Tech Hill City React App website",
     imageAspect: 1.654,
-    tileLayer: 3,
     theme: { bg: "#a9d8ee", ink: "#06182b" },
     liveSite: "https://techhillcity.com",
     timeline: "4 weeks",
@@ -304,7 +305,7 @@ export const projects: Project[] = [
   {
     id: 6,
     slug: "thc-rdi-portal",
-    kind: "ai",
+    kind: "website",
     category: "Fullstack Development",
     title: "THC RDI Portal",
     description:
@@ -322,7 +323,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/thc-rdi-portal.webp",
     imageAlt: "Screenshot of THC RDI Portal website",
     imageAspect: 1.648,
-    tileLayer: 8,
     theme: { bg: "#04264a", ink: "#eef6fb" },
     liveSite: "https://rdiportal.techhillcity.com",
     timeline: "8 weeks",
@@ -359,7 +359,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/daniel-young-furniture.webp",
     imageAlt: "Screenshot of Daniel Young Furniture website",
     imageAspect: 1.846,
-    tileLayer: 5,
     theme: { bg: "#21186b", ink: "#ffffff" },
     liveSite: "https://danielyoungfurniture.com",
     timeline: "4 weeks",
@@ -418,7 +417,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/sba-reads.webp",
     imageAlt: "Screenshot of SBA Reads website",
     imageAspect: 0.512,
-    tileLayer: 6,
     theme: { bg: "#f7d51d", ink: "#17130a" },
     timeline: "4 weeks",
     status: "Completed",
@@ -462,7 +460,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/carrygo.webp",
     imageAlt: "Screenshot of CarryGo website",
     imageAspect: 1.627,
-    tileLayer: 4,
     theme: { bg: "#c5de12", ink: "#0a1f14" },
     liveSite: "https://ngcarrygo.com",
     timeline: "6 weeks",
@@ -499,7 +496,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/instagram-lead-assistant.webp",
     imageAlt: "The part of the n8n workflow where AI checks the listings, drafts a reply and decides whether a person is needed",
     imageAspect: 2.144,
-    tileLayer: 12,
     theme: { bg: "#0b3b36", ink: "#eafff6" },
     timeline: "September to October 2026",
     role: "Solution Engineer",
@@ -525,7 +521,6 @@ export const projects: Project[] = [
     imageUrl: "/projects/web/email-lead-scoring.webp",
     imageAlt: "The n8n workflow that sorts email enquiries into hot, warm and cold leads",
     imageAspect: 2.169,
-    tileLayer: 13,
     theme: { bg: "#ffcdb6", ink: "#2a0f06" },
     timeline: "June 2026",
     role: "Solution Engineer",
@@ -540,6 +535,12 @@ export const projects: Project[] = [
     ],
   },
 ];
+
+export const projects = SHOWN.map((slug) => {
+  const project = library.find((p) => p.slug === slug);
+  if (!project) throw new Error(`No project called "${slug}"`);
+  return project;
+});
 
 // Kept in step with the résumé. Update both together.
 export const experience = [
